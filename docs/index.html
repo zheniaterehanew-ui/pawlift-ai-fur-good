@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PawLift — Zero-Cost AI Fundraising &amp; Adoption Uplift Studio for PetFinder.my</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">🐾</div>
+        <div>
+          <h1>PawLift for PetFinder.my</h1>
+          <span>Zero-Cost Client-Side AI Fundraising, Uplift Triage &amp; PawCard Studio</span>
+        </div>
+      </div>
+      <div class="pill-row">
+        <span class="pill green">Cloud &amp; AI Cost: $0.00 / 1K MAU</span>
+        <span class="pill sky">40-Tree LightGBM in Browser (29.6 KB)</span>
+        <span class="pill amber" id="sessionRaisedPill">Simulated Pool Raised: RM 0 ($0.00)</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h2>Turn Every Pet Photo &amp; High-Risk Shelter Profile Into Ring-Fenced Funding for PetFinder.my</h2>
+        <p>
+          Trained directly on <strong>14,993 PetFinder.my adoption profiles</strong> (5-fold RescuerID-grouped CV, ROC-AUC <strong>0.7328</strong>)
+          and <strong>9,912 Pawpularity photo records</strong>, PawLift runs <strong>100% locally inside the user's browser</strong> with zero backend GPUs —
+          keeping <strong>96.3%</strong> of every RM 9 PawCard purchase, RM 15–45 Rescue Boost voucher, and bot-filtered corporate sponsor match flowing directly to Malaysian animal shelters.
+        </p>
+        <div class="pill-row">
+          <button class="btn primary" onclick="switchTab('triage')">🚀 Triage High-Risk Pets</button>
+          <button class="btn amber" onclick="switchTab('studio')">🎨 Open PawCard Pro Studio (RM 9)</button>
+          <button class="btn ghost" onclick="switchTab('guard')">🛡️ Test Bot-Guard Sponsor Pool</button>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi green">
+          <div class="val">$0.00 / mo</div>
+          <div class="lbl">Hosting + ML Inference Cost per 1,000 MAU</div>
+        </div>
+        <div class="kpi amber">
+          <div class="val">$814 / mo</div>
+          <div class="lbl">Base Net Raised / 1K MAU (RM 3,704)</div>
+        </div>
+        <div class="kpi sky">
+          <div class="val">-18.7% Risk</div>
+          <div class="lbl">Mean Slow-Adoption Drop (Full Boost Pack)</div>
+        </div>
+        <div class="kpi">
+          <div class="val">0.00001</div>
+          <div class="lbl">Max Python ↔ JS LightGBM Parity Drift</div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="triage" onclick="switchTab('triage')">1. Rescue Boost Triage (Model 1)</button>
+      <button class="tab-btn" data-tab="studio" onclick="switchTab('studio')">2. PawCard Pro Studio + Vision (Model 2)</button>
+      <button class="tab-btn" data-tab="guard" onclick="switchTab('guard')">3. PawStreak &amp; Anti-Abuse Guard (Model 3)</button>
+      <button class="tab-btn" data-tab="science" onclick="switchTab('science')">4. Open Science &amp; Unit Economics</button>
+    </nav>
+
+    <!-- TAB 1: RESCUE BOOST TRIAGE -->
+    <section id="tab-triage" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h3>
+            High-Risk Shelter Profiles (Real PetFinder.my Data)
+            <span class="pill sky" style="font-size:11px;">Speed = 4 (&gt;100d unadopted)</span>
+          </h3>
+          <p class="sub">Select any real anonymized shelter profile below to run live 40-tree LightGBM inference in your browser and simulate counterfactual micro-sponsorship impact.</p>
+          <div class="pet-list" id="petList"></div>
+        </div>
+
+        <div class="card">
+          <h3 id="selectedPetTitle">Select a Shelter Pet</h3>
+          <p class="sub" id="selectedPetSubtitle">Live browser LightGBM risk &amp; counterfactual uplift calculator</p>
+
+          <div class="meter-wrap">
+            <div class="meter-row">
+              <span><strong>Baseline Slow-Adoption Risk</strong> P(Unadopted &gt;100d)</span>
+              <strong id="baseRiskVal" style="color:#fda4af;">--%</strong>
+            </div>
+            <div class="meter-bar"><div id="baseRiskBar" class="meter-fill" style="width:0%; background:#f43f5e;"></div></div>
+
+            <div class="meter-row" style="margin-top:12px;">
+              <span><strong>Post-Intervention Risk</strong> (Live JS GBDT Inference)</span>
+              <strong id="postRiskVal" style="color:#34d399;">--%</strong>
+            </div>
+            <div class="meter-bar"><div id="postRiskBar" class="meter-fill" style="width:0%; background:#10b981;"></div></div>
+
+            <div style="margin-top:10px; display:flex; justify-content:space-between; font-size:12.5px; color:#cbd5e1;">
+              <span id="upliftDeltaTxt">Delta: -- pp</span>
+              <span id="inferenceTimeTxt">Browser inference: &lt;0.5 ms</span>
+            </div>
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-card">
+              <input type="checkbox" id="chkPhotoBoost" checked onchange="recomputeTriage()" />
+              <div class="toggle-info">
+                <strong>📸 Volunteer Photo Pack Upgrade (5+ Clear Photos)</strong>
+                <span>Funds a shelter photo refresh + PawCard framing (+4.55 pp mean uplift)</span>
+              </div>
+              <span class="toggle-price">RM 10 ($2.20)</span>
+            </label>
+            <label class="toggle-card">
+              <input type="checkbox" id="chkBioBoost" checked onchange="recomputeTriage()" />
+              <div class="toggle-info">
+                <strong>✍️ AI Bio Polish + Real Name + Warmth Keywords</strong>
+                <span>Zero-cost client-side profile enhancer (450+ chars, personality &amp; care checklist)</span>
+              </div>
+              <span class="toggle-price">FREE (RM 0)</span>
+            </label>
+            <label class="toggle-card">
+              <input type="checkbox" id="chkVetBoost" onchange="recomputeTriage()" />
+              <div class="toggle-info">
+                <strong>💉 Vaccine + Deworm Shelter Micro-Voucher</strong>
+                <span>Ring-fenced direct vet care subsidy offsetting shelter boarding &amp; medical burn</span>
+              </div>
+              <span class="toggle-price">RM 35 ($7.50)</span>
+            </label>
+          </div>
+
+          <button class="btn primary full" id="btnSponsorBoost" onclick="openBoostCheckout()">
+            💚 Fund This Rescue Boost Voucher (Simulated Checkout)
+          </button>
+
+          <div class="ledger-box" id="customPetQuick">
+            <strong>Need to score a brand-new shelter intake?</strong>
+            <div class="form-grid" style="margin-top:8px;">
+              <label class="fld">Species
+                <select id="inSpecies" onchange="scoreCustomPet()"><option value="1">Dog</option><option value="0">Cat</option></select>
+              </label>
+              <label class="fld">Age (months)
+                <input type="number" id="inAge" value="18" min="0" max="180" oninput="scoreCustomPet()" />
+              </label>
+              <label class="fld">Current Photos
+                <input type="number" id="inPhotos" value="1" min="0" max="20" oninput="scoreCustomPet()" />
+              </label>
+              <label class="fld">Bio Length (chars)
+                <input type="number" id="inBioLen" value="90" min="0" max="2000" oninput="scoreCustomPet()" />
+              </label>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:12px; color:#cbd5e1;">Live Custom Intake Risk: <strong id="customRiskOut" style="color:#fbbf24;">--%</strong></span>
+              <button class="btn ghost" style="padding:6px 10px; font-size:12px;" onclick="loadCustomIntoTriage()">Load into Simulator</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PAWCARD PRO STUDIO (MODEL 2 + REAL CANVAS CV) -->
+    <section id="tab-studio" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>
+            PawCard Pro Studio &amp; Browser Computer Vision
+            <span class="pill amber">Premium Feature · RM 9 ($2)</span>
+          </h3>
+          <p class="sub">Upload ANY pet photo (100% private — never leaves your device!) or click a sample portrait. HTML5 Canvas computes live Laplacian sharpness, exposure, center focus &amp; saturation, fused with Model 2's 9,912-photo Pawpularity weights.</p>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <label class="btn primary" style="cursor:pointer;">
+              📁 Upload Your Pet Photo
+              <input type="file" id="petPhotoInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)" />
+            </label>
+            <button class="btn ghost" onclick="loadSamplePortrait('golden')">🐕 Sample: Sunny (Golden)</button>
+            <button class="btn ghost" onclick="loadSamplePortrait('ginger')">🐈 Sample: Mochi (Ginger Cat)</button>
+            <button class="btn ghost" onclick="loadSamplePortrait('blurry')">📷 Sample: Blurry Shelter Shot</button>
+          </div>
+
+          <div class="form-grid">
+            <label class="fld">Pet Name
+              <input type="text" id="cardPetName" value="Mochi" oninput="renderPawCard()" />
+            </label>
+            <label class="fld">Tagline / Personality
+              <input type="text" id="cardTagline" value="Gentle • Vaccinated • Loves Sunbeams" oninput="renderPawCard()" />
+            </label>
+            <label class="fld">Location / Shelter
+              <input type="text" id="cardLocation" value="Selangor • PetFinder.my Verified" oninput="renderPawCard()" />
+            </label>
+            <label class="fld">Card Frame Theme
+              <select id="cardTheme" onchange="renderPawCard()">
+                <option value="emerald">Emerald Vet-Verified</option>
+                <option value="gold">Golden Rescue Edition</option>
+                <option value="batik">Malaysian Batik Sunset</option>
+                <option value="minimal">Clean Adoption Poster</option>
+              </select>
+            </label>
+          </div>
+
+          <div style="font-size:12px; font-weight:700; color:#cbd5e1; margin-top:6px;">Photo Attributes (Auto-detected from Canvas pixels + editable checklist):</div>
+          <div class="check-grid" id="pawAttrGrid"></div>
+
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="mv" id="cvSharpness" style="color:#38bdf8;">--</div>
+              <div class="ml">Laplacian Sharpness</div>
+            </div>
+            <div class="metric-box">
+              <div class="mv" id="cvExposure" style="color:#fbbf24;">--</div>
+              <div class="ml">Exposure Balance</div>
+            </div>
+            <div class="metric-box">
+              <div class="mv" id="cvPawScore" style="color:#34d399;">--</div>
+              <div class="ml">Predicted Pawpularity</div>
+            </div>
+          </div>
+
+          <div class="ledger-box" id="photoCoachAdvice"></div>
+        </div>
+
+        <div class="card">
+          <h3>Collectible PawCard &amp; Adoption Poster Preview</h3>
+          <p class="sub">Export-ready 600×800 PNG portrait card + emergency shelter QR tag. Pet owners pay RM 9 ($2) for Pro themes &amp; HD badge; 96%+ net funds PetFinder.my shelters.</p>
+          <div class="studio-canvas-wrap">
+            <canvas id="pawcardCanvas" width="600" height="800"></canvas>
+            <div style="display:flex; gap:10px; width:100%;">
+              <button class="btn amber full" onclick="openPawCardCheckout()">✨ Unlock &amp; Sponsor PawCard Pro — RM 9 ($2)</button>
+              <button class="btn ghost" onclick="downloadPawCardPNG()">⬇️ PNG</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PAWSTREAK COMMUNITY & ANTI-ABUSE BOT GUARD -->
+    <section id="tab-guard" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>
+            PawStreak Anti-Abuse &amp; Bot Guard (Model 3)
+            <span class="pill green">ROC-AUC 0.9929 · PR-AUC 0.9677</span>
+          </h3>
+          <p class="sub">Corporate pet-food sponsors match verified community engagement (RM 4.50 / $1 per active streak). Test how PawLift's zero-cost browser classifier blocks click-farms &amp; Sybil rings while protecting legitimate shelter volunteers.</p>
+
+          <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:14px;">
+            <button class="btn ghost" style="font-size:12px;" onclick="applyBotPreset('normal')">🙂 Normal Pet Lover</button>
+            <button class="btn ghost" style="font-size:12px;" onclick="applyBotPreset('volunteer')">🌟 Heavy Shelter Volunteer</button>
+            <button class="btn ghost" style="font-size:12px;" onclick="applyBotPreset('clickfarm')">🤖 Click-Farm Burst Bot</button>
+            <button class="btn ghost" style="font-size:12px;" onclick="applyBotPreset('sybil')">🕸️ Sybil Referral Ring</button>
+          </div>
+
+          <div id="botSliders"></div>
+        </div>
+
+        <div class="card">
+          <h3>Real-Time Trust Verdict &amp; Sponsor Grant Eligibility</h3>
+          <p class="sub">Evaluates 8 behavioral telemetry signals in &lt;0.1 ms client-side before crediting a corporate sponsor matching pool.</p>
+
+          <div class="meter-wrap">
+            <div class="meter-row">
+              <span><strong>Bot / Abuse Probability</strong></span>
+              <strong id="botProbVal">--%</strong>
+            </div>
+            <div class="meter-bar"><div id="botProbBar" class="meter-fill" style="width:0%;"></div></div>
+            <div id="botVerdictBanner" style="margin-top:12px; padding:12px; border-radius:10px; font-weight:700; font-size:13.5px;"></div>
+          </div>
+
+          <h4 style="margin:14px 0 8px; font-size:13.5px;">Active Community Streak Challenges (Sponsor-Matched)</h4>
+          <div class="toggle-list">
+            <div class="toggle-card">
+              <div class="toggle-info">
+                <strong>📢 Share 3 High-Risk (Speed=4) Shelter Profiles</strong>
+                <span>Verified click-through dwell &gt;15s unlocks RM 4.50 ($1.00) pet-food brand match</span>
+              </div>
+              <button class="btn primary" style="padding:7px 11px; font-size:12px;" onclick="claimSponsorMatch('Share 3 High-Risk Profiles', 4.5, 1.0)">Verify &amp; Match</button>
+            </div>
+            <div class="toggle-card">
+              <div class="toggle-info">
+                <strong>📸 Upload 1 Clear Shelter Photo Fix</strong>
+                <span>Canvas Laplacian sharpness &gt;45 + non-duplicate image hash unlocks RM 6.80 ($1.50) match</span>
+              </div>
+              <button class="btn primary" style="padding:7px 11px; font-size:12px;" onclick="claimSponsorMatch('Shelter Photo Clarity Fix', 6.8, 1.5)">Verify &amp; Match</button>
+            </div>
+          </div>
+
+          <div class="ledger-box" id="sponsorLedger">
+            <strong>Simulated Ring-Fenced Fundraising Ledger (This Session):</strong>
+            <div id="ledgerEntries" style="margin-top:6px; color:#94a3b8;">No simulated transactions yet — fund a Rescue Boost, unlock a PawCard Pro, or verify a PawStreak match!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: OPEN SCIENCE & UNIT ECONOMICS -->
+    <section id="tab-science" class="panel">
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="card">
+          <h3>Interactive Scale &amp; Margin Calculator</h3>
+          <p class="sub">Estimate monthly funds raised vs hosting &amp; AI inference cost across PetFinder.my traffic tiers (4,000-trial Monte Carlo calibrated).</p>
+          <div class="slider-row">
+            <div class="slider-head">
+              <span>Monthly Active Users (MAU)</span>
+              <strong id="mauVal" style="color:#34d399;">5,000 MAU</strong>
+            </div>
+            <input type="range" id="mauSlider" min="500" max="50000" step="500" value="5000" oninput="updateEconomics()" />
+          </div>
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="mv" id="econBaseUsd" style="color:#34d399;">--</div>
+              <div class="ml">Base Net / Month (USD)</div>
+            </div>
+            <div class="metric-box">
+              <div class="mv" id="econBaseRm" style="color:#fbbf24;">--</div>
+              <div class="ml">Base Net / Month (RM)</div>
+            </div>
+            <div class="metric-box">
+              <div class="mv" id="econCloudCost" style="color:#38bdf8;">$0.00</div>
+              <div class="ml">Cloud + AI Inference Cost</div>
+            </div>
+          </div>
+          <table class="data-tbl" id="econTable"></table>
+        </div>
+
+        <div class="card">
+          <h3>Verified Cross-Validation Benchmarks</h3>
+          <p class="sub">All metrics computed strictly out-of-fold in our public Kaggle Notebook (zero rescuer leakage via 5-fold GroupKFold on 5,595 RescuerIDs).</p>
+          <table class="data-tbl" id="cvTable"></table>
+          <div class="ledger-box" style="margin-top:12px;">
+            <strong>Honest Causal Note:</strong> Observational PetFinder.my data shows strong immediate leverage for <em>Photo Count (+4.55 pp drop)</em> and <em>Bio Warmth/Name (+4.46 pp drop)</em>. Raw vaccination shows observational confounding (long-stay shelter pets get vaccinated while waiting), so PawLift positions Vet Vouchers transparently as direct shelter medical cost relief rather than claiming inflated causal adoption speedups.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Model 1 Top Features Driving Slow-Adoption Risk (LightGBM Gain)</h3>
+          <p class="sub">Real feature importances across 14,993 Malaysian shelter profiles.</p>
+          <div id="fiBars"></div>
+        </div>
+        <div class="card">
+          <h3>Model 2 Marginal Pawpularity Effects (9,912 Real Photos)</h3>
+          <p class="sub">5-Fold CV Ridge coefficients showing which visual defects hurt appeal most (Blur = -3.61 pts).</p>
+          <div id="pawBars"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <strong>PawLift for PetFinder.my — AI Fur Good Hackathon Submission</strong> · MIT Licensed Code · CC BY 4.0 Documentation ·
+      100% Static Client-Side ML (Zero Backend GPUs, Zero PII Stored, Simulated Payment Hooks Only).
+    </footer>
+  </main>
+
+  <!-- SIMULATED PAYMENT / SPONSOR CHECKOUT MODAL -->
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal">
+      <h3 id="modalTitle">Simulated Charity Checkout</h3>
+      <p style="font-size:12.5px; color:#94a3b8; margin-top:0;" id="modalSub">Sandbox payment hook — no real card is charged. Demonstrates transparent ring-fenced shelter disbursement for PetFinder.my.</p>
+      <div id="modalBreakdown"></div>
+      <div style="margin:14px 0 10px; font-size:12px; color:#cbd5e1;">
+        Payment Rail (Simulated Malaysia / Global):
+        <select id="modalRail" style="width:100%; margin-top:5px; background:#0d1628; color:#fff; border:1px solid #263654; border-radius:8px; padding:8px;">
+          <option>FPX Online Banking (Malaysia · RM 1.00 flat fee)</option>
+          <option>Touch 'n Go eWallet (Malaysia · 1.5% charity rate)</option>
+          <option>Stripe Sandbox Card (Global · 2.9% + $0.15)</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn primary full" onclick="confirmSimulatedCheckout()">✅ Confirm Simulated Donation</button>
+        <button class="btn ghost" onclick="closeCheckoutModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
